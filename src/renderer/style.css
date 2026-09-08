@@ -1,0 +1,52 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+}
+
+.app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.app h1 {
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+
+.app p {
+    color: #94a3b8;
+    margin-bottom: 40px;
+}
+
+.command-box {
+    display: flex;
+    width: min(700px, 90%);
+    gap: 10px;
+}
+
+.command-box input {
+    flex: 1;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+}
+
+.command-box button {
+    padding: 16px 24px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+}

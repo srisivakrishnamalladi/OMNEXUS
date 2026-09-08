@@ -1,13 +1,34 @@
 {
   "name": "omnexus",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Privacy-first intelligent automation assistant",
+  "main": "dist-electron/main/main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "build:renderer": "vite build",
+    "build": "npm run build:electron && npm run build:renderer",
+    "start": "npm run build && electron ."
   },
-  "keywords": [],
+  "keywords": [
+    "ai",
+    "automation",
+    "privacy",
+    "electron"
+  ],
   "author": "",
   "license": "ISC",
-  "type": "commonjs"
+  "type": "commonjs",
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.1.1",
+    "electron": "^44.2.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.2"
+  },
+  "dependencies": {
+    "ollama": "^0.6.3",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
 }

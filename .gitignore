@@ -1,0 +1,5 @@
+node_modules/
+dist/
+dist-electron/
+.temp-test/
+.DS_Store
