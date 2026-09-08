@@ -3,12 +3,9 @@ import type {
   AIRequest,
   AIResponse,
 } from "./provider";
-import { LocalAIProvider } from "./local";
 
-export type AIPrivacyMode =
-  | "local-only"
-  | "ask-cloud"
-  | "cloud-allowed";
+import { LocalAIProvider } from "./local";
+import type { PrivacyMode } from "../privacy/types";
 
 export class AIRouter {
   private localProvider: AIProvider;
@@ -17,21 +14,25 @@ export class AIRouter {
     this.localProvider = new LocalAIProvider();
   }
 
-  async generate(
-    request: AIRequest,
-    mode: AIPrivacyMode = "local-only"
-  ): Promise<AIResponse> {
+  async generate(request: AIRequest): Promise<AIResponse> {
+    const mode: PrivacyMode = request.privacy.mode;
+
     if (mode === "local-only") {
       return this.localProvider.generate(request);
     }
 
-    if (mode === "ask-cloud") {
-      // Cloud routing will be added after
-      // the permission system is implemented.
-      return this.localProvider.generate(request);
+    if (mode === "ask-before-cloud") {
+      throw new Error(
+        "Cloud AI requires user confirmation. Cloud provider is not connected yet."
+      );
     }
 
-    // Cloud provider will be added here.
-    return this.localProvider.generate(request);
+    if (mode === "cloud-allowed") {
+      throw new Error(
+        "Cloud AI is permitted, but no cloud provider is connected yet."
+      );
+    }
+
+    throw new Error("Unsupported privacy mode.");
   }
 }
