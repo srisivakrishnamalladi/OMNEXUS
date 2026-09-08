@@ -25,42 +25,58 @@ ipcMain.handle(
     );
 
     console.log("Privacy Gateway:", {
-      sensitivity: privacyResult.context.sensitivity,
-      containsPII: privacyResult.context.containsPII,
-      detectedItems: privacyResult.detectedItems,
-      cloudAllowed: privacyResult.decision.allowed,
+      sensitivity:
+        privacyResult.context.sensitivity,
+      containsPII:
+        privacyResult.context.containsPII,
+      detectedItems:
+        privacyResult.detectedItems,
+      cloudAllowed:
+        privacyResult.decision.allowed,
       confirmationRequired:
         privacyResult.decision.requiresConfirmation,
-      reason: privacyResult.decision.reason,
+      reason:
+        privacyResult.decision.reason,
     });
 
-    // User confirmation is required before cloud processing.
-    if (privacyResult.decision.requiresConfirmation) {
+    if (
+      privacyResult.decision.requiresConfirmation
+    ) {
       return {
         status: "confirmation-required" as const,
-        message: privacyResult.decision.reason,
-        sensitivity: privacyResult.context.sensitivity,
-        containsPII: privacyResult.context.containsPII,
-        detectedItems: privacyResult.detectedItems,
+        message:
+          privacyResult.decision.reason,
+        sensitivity:
+          privacyResult.context.sensitivity,
+        containsPII:
+          privacyResult.context.containsPII,
+        detectedItems:
+          privacyResult.detectedItems,
       };
     }
 
-    // Privacy policy explicitly blocks the request.
-    if (!privacyResult.decision.allowed) {
-      return {
-        status: "blocked" as const,
-        message: privacyResult.decision.reason,
-        sensitivity: privacyResult.context.sensitivity,
-        containsPII: privacyResult.context.containsPII,
-        detectedItems: privacyResult.detectedItems,
-      };
-    }
+    if (
+  !privacyResult.decision.allowed &&
+  request.privacy.mode !== "local-only"
+) {
+  return {
+    status: "blocked" as const,
+    message: privacyResult.decision.reason,
+    sensitivity: privacyResult.context.sensitivity,
+    containsPII: privacyResult.context.containsPII,
+    detectedItems: privacyResult.detectedItems,
+  };
+}
 
-    // Policy allows the request.
+    const prompt =
+      request.privacy.mode === "cloud-allowed"
+        ? privacyResult.sanitizedPrompt
+        : request.prompt;
+
     return {
       status: "completed" as const,
       response: await router.generate({
-        prompt: request.prompt,
+        prompt,
         privacy: privacyResult.context,
       }),
     };

@@ -27,6 +27,7 @@
     "vite": "^8.2.2"
   },
   "dependencies": {
+    "@google/genai": "^2.21.0",
     "ollama": "^0.6.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
