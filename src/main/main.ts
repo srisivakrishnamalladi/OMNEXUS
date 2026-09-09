@@ -1,6 +1,21 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, ipcMain, shell } from "electron";
 import path from "path";
 import "./ai";
+import "./history";
+
+ipcMain.handle("file:open", async (_event, filePath: string) => {
+  if (!filePath || typeof filePath !== "string") {
+    throw new Error("Invalid file path.");
+  }
+
+  const errorMessage = await shell.openPath(filePath);
+
+  if (errorMessage) {
+    throw new Error(errorMessage);
+  }
+
+  return "opened";
+});
 
 function createWindow() {
   const win = new BrowserWindow({
