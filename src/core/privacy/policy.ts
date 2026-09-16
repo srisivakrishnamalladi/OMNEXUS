@@ -3,44 +3,38 @@ import type {
   PrivacyDecision,
 } from "./types";
 
-export function evaluateCloudAccess(
+export function evaluateExternalAccess(
   context: PrivacyContext
 ): PrivacyDecision {
-  if (context.mode === "local-only") {
-    return {
-      allowed: false,
-      requiresConfirmation: false,
-      reason: "Cloud AI is disabled by the user.",
-    };
-  }
-
+  // Sensitive secrets are never allowed outside the device.
   if (context.sensitivity === "secret") {
     return {
       allowed: false,
       requiresConfirmation: false,
-      reason: "Secret data must never be sent to cloud AI.",
+      reason:
+        "Secret data must never be sent to external AI.",
     };
   }
 
-  if (context.mode === "ask-before-cloud") {
+  // Sensitive personal information requires sanitization
+  // and explicit confirmation before external processing.
+  if (
+    context.sensitivity === "sensitive" ||
+    context.sensitivity === "personal"
+  ) {
     return {
       allowed: false,
       requiresConfirmation: true,
-      reason: "Cloud AI requires user confirmation.",
+      reason:
+        "Personal or sensitive data requires user confirmation before external AI processing.",
     };
   }
 
-  if (!context.allowCloud) {
-    return {
-      allowed: false,
-      requiresConfirmation: true,
-      reason: "Cloud processing is not currently authorized.",
-    };
-  }
-
+  // Public data can proceed externally.
   return {
     allowed: true,
     requiresConfirmation: false,
-    reason: "Cloud processing is permitted by the current privacy policy.",
+    reason:
+      "The data is classified as public and may be processed by external AI.",
   };
 }

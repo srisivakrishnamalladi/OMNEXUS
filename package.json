@@ -8,7 +8,8 @@
     "build:electron": "tsc -p tsconfig.electron.json",
     "build:renderer": "vite build",
     "build": "npm run build:electron && npm run build:renderer",
-    "start": "npm run build && electron ."
+    "start:ollama": "node scripts/start-ollama.js",
+    "start": "npm run build && npm run start:ollama && electron ."
   },
   "keywords": [
     "ai",
@@ -27,7 +28,11 @@
     "vite": "^8.2.2"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
     "@google/genai": "^2.21.0",
+    "dotenv": "^17.4.2",
+    "groq-sdk": "^1.6.0",
     "ollama": "^0.6.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

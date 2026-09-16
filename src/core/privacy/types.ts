@@ -1,8 +1,3 @@
-export type PrivacyMode =
-  | "local-only"
-  | "ask-before-cloud"
-  | "cloud-allowed";
-
 export type DataSensitivity =
   | "public"
   | "personal"
@@ -10,10 +5,9 @@ export type DataSensitivity =
   | "secret";
 
 export interface PrivacyContext {
-  mode: PrivacyMode;
   sensitivity: DataSensitivity;
   containsPII: boolean;
-  allowCloud: boolean;
+  externalRequest: boolean;
 }
 
 export interface PrivacyDecision {

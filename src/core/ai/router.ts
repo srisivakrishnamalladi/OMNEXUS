@@ -6,7 +6,7 @@ import type {
 
 import { LocalAIProvider } from "./local";
 import { GlobalAIProvider } from "./global";
-import type { PrivacyMode } from "../privacy/types";
+import { evaluatePrivacy } from "../privacy/gateway";
 
 export class AIRouter {
   private localProvider: AIProvider;
@@ -17,23 +17,52 @@ export class AIRouter {
     this.globalProvider = new GlobalAIProvider();
   }
 
-  async generate(request: AIRequest): Promise<AIResponse> {
-    const mode: PrivacyMode = request.privacy.mode;
+  async generate(
+    request: AIRequest
+  ): Promise<AIResponse> {
+    /*
+     * Omnexus architecture:
+     *
+     * Local AI is the default intelligence layer.
+     * External AI is NEVER trusted merely because a caller
+     * sets externalRequest=true.
+     *
+     * When an external request is requested, the actual
+     * outbound prompt is inspected again by the Privacy
+     * Gateway immediately before it reaches the Global
+     * Provider.
+     */
 
-    if (mode === "local-only") {
+    if (!request.privacy.externalRequest) {
       return this.localProvider.generate(request);
     }
 
-    if (mode === "ask-before-cloud") {
+    // SECOND PRIVACY BOUNDARY:
+    // Inspect the exact payload that would leave the device.
+    const outboundPrivacy = evaluatePrivacy(
+      request.prompt,
+      true
+    );
+
+    if (!outboundPrivacy.decision.allowed) {
+      if (outboundPrivacy.decision.requiresConfirmation) {
+        throw new Error(
+          `External AI access requires user confirmation. ${outboundPrivacy.decision.reason}`
+        );
+      }
+
       throw new Error(
-        "Cloud AI requires user confirmation."
+        `External AI access blocked by Privacy Gateway. ${outboundPrivacy.decision.reason}`
       );
     }
 
-    if (mode === "cloud-allowed") {
-      return this.globalProvider.generate(request);
-    }
+    // Only the sanitized/minimized payload crosses the boundary.
+    const sanitizedRequest: AIRequest = {
+      ...request,
+      prompt: outboundPrivacy.sanitizedPrompt,
+      privacy: outboundPrivacy.context,
+    };
 
-    throw new Error("Unsupported privacy mode.");
+    return this.globalProvider.generate(sanitizedRequest);
   }
 }

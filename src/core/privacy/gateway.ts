@@ -1,5 +1,5 @@
 import { analyzePrivacy } from "./index";
-import { evaluateCloudAccess } from "./policy";
+import { evaluateExternalAccess } from "./policy";
 import type {
   DataSensitivity,
   PrivacyContext,
@@ -30,11 +30,22 @@ function getSensitivity(
   return "public";
 }
 
+/**
+ * Privacy Gateway
+ *
+ * This function is used at BOTH privacy boundaries:
+ *
+ * 1. Incoming user request -> Local LLM
+ * 2. Local LLM -> External/Global provider
+ *
+ * The second use is important: the exact outbound prompt is
+ * analyzed again immediately before it can leave the device.
+ */
 export function evaluatePrivacy(
   prompt: string,
-  mode: PrivacyContext["mode"],
-  allowCloud: boolean
+  externalRequest: boolean
 ): PrivacyGatewayResult {
+  // All inspection happens locally.
   const analysis = analyzePrivacy(prompt);
 
   const sensitivity = getSensitivity(
@@ -42,15 +53,20 @@ export function evaluatePrivacy(
   );
 
   const context: PrivacyContext = {
-    mode,
     sensitivity,
     containsPII:
       analysis.detectedItems.includes("email") ||
       analysis.detectedItems.includes("phone"),
-    allowCloud,
+    externalRequest,
   };
 
-  const decision = evaluateCloudAccess(context);
+  const decision = externalRequest
+    ? evaluateExternalAccess(context)
+    : {
+        allowed: true,
+        requiresConfirmation: false,
+        reason: "Local processing is permitted.",
+      };
 
   return {
     context,

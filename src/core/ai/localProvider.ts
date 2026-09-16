@@ -6,7 +6,7 @@ export const localProvider: AIProvider = {
 
   async generate(request: AIRequest): Promise<AIResponse> {
     const response = await ollama.chat({
-      model: "qwen3:8b",
+      model: "gemma3:4b",
       messages: [
         {
           role: "user",

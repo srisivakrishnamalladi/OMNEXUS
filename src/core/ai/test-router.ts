@@ -6,10 +6,9 @@ async function main() {
   const result = await router.generate({
     prompt: "Reply with exactly: OMNEXUS ROUTER WORKS",
     privacy: {
-      mode: "local-only",
       sensitivity: "public",
       containsPII: false,
-      allowCloud: false,
+      externalRequest: false,
     },
   });
 
